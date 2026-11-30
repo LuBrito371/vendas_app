@@ -10,6 +10,7 @@ import 'package:vendas_app/src/data/repositories/category/category_repository_im
 import 'package:vendas_app/src/data/repositories/client/client_repository_impl.dart';
 import 'package:vendas_app/src/data/repositories/order/order_repository_impl.dart';
 import 'package:vendas_app/src/data/repositories/product/product_repository_impl.dart';
+import 'package:vendas_app/src/data/seed/demo_seed_data.dart';
 import 'package:vendas_app/src/features/cart/cart_viewmodel.dart';
 import 'package:vendas_app/src/features/category/category_viewmodel.dart';
 import 'package:vendas_app/src/features/client/client_viewmodel.dart';
@@ -27,6 +28,38 @@ class AppDependencies {
 
     couchbaseService = CouchbaseService();
     await couchbaseService.init();
+    await _seedInitialData();
+  }
+
+  static Future<void> _seedInitialData() async {
+    final categoryDatasource = CategoryCouchbaseLocalDatasource(couchbaseService);
+    final clientDatasource = ClientCouchbaseLocalDatasource(couchbaseService);
+    final productDatasource = ProductCouchbaseLocalDatasource(couchbaseService);
+    final orderDatasource = OrderCouchbaseLocalDatasource(couchbaseService);
+
+    if ((await categoryDatasource.getAll()).isEmpty) {
+      for (final category in DemoSeedData.createCategories()) {
+        await categoryDatasource.add(category);
+      }
+    }
+
+    if ((await clientDatasource.getAll()).isEmpty) {
+      for (final client in DemoSeedData.createClients()) {
+        await clientDatasource.add(client);
+      }
+    }
+
+    if ((await productDatasource.getAll()).isEmpty) {
+      for (final product in DemoSeedData.createProducts()) {
+        await productDatasource.add(product);
+      }
+    }
+
+    if ((await orderDatasource.getAll()).isEmpty) {
+      for (final order in DemoSeedData.createOrders()) {
+        await orderDatasource.add(order);
+      }
+    }
   }
 
   static List<SingleChildWidget> get providers {

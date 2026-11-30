@@ -14,7 +14,7 @@ class CategoryCouchbaseLocalDatasource implements CategoryLocalDatasource {
 
   @override
   Future<List<CategoryModel>> getAll() async {
-    final col = await _collection;
+    await _collection;
     final query = await _couchbaseService.database.createQuery('SELECT * FROM categories');
     final resultSet = await query.execute();
     final results = await resultSet.allResults();

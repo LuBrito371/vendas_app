@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:vendas_app/src/data/seed/demo_seed_data.dart';
 import 'package:vendas_app/src/models/order_model.dart';
 import 'order_local_datasource.dart';
 
@@ -6,7 +7,9 @@ class OrderMemoryLocalDatasource implements OrderLocalDatasource {
   final List<OrderModel> _items = [];
   final _controller = StreamController<List<OrderModel>>.broadcast();
 
-  OrderMemoryLocalDatasource();
+  OrderMemoryLocalDatasource() {
+    _items.addAll(DemoSeedData.createOrders());
+  }
 
   @override
   Future<List<OrderModel>> getAll() async {

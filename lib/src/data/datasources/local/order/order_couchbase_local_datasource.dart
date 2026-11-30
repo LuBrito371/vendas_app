@@ -14,6 +14,7 @@ class OrderCouchbaseLocalDatasource implements OrderLocalDatasource {
 
   @override
   Future<List<OrderModel>> getAll() async {
+    await _collection;
     final query = await _couchbaseService.database.createQuery('SELECT * FROM orders');
     final resultSet = await query.execute();
     final results = await resultSet.allResults();

@@ -5,34 +5,45 @@ import 'package:provider/provider.dart';
 import 'package:vendas_app/src/data/datasources/local/product/product_memory_local_datasource.dart';
 import 'package:vendas_app/src/data/repositories/product/product_repository_impl.dart';
 import 'package:vendas_app/src/features/cart/cart_viewmodel.dart';
-import 'package:vendas_app/src/features/home/widgets/drawer.dart';
 import 'package:vendas_app/src/features/cart/widgets/cart_bottom_banner.dart';
-import 'package:vendas_app/src/features/product/product_viewmodel.dart';
+import 'package:vendas_app/src/features/home/widgets/drawer.dart';
 import 'package:vendas_app/src/features/home/widgets/product_card.dart';
+import 'package:vendas_app/src/features/product/product_viewmodel.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
+  Future<void> _showSortDialog(BuildContext context, ProductViewModel productViewModel) async {
+    final selectedOption = await showDialog<ProductSortOption>(
+      context: context,
+      builder: (dialogContext) {
+        return SimpleDialog(
+          title: const Text('Ordenar por:'),
+          children: [
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.nameAsc),
+              child: const Text('Nome (A-Z)'),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.nameDesc),
+              child: const Text('Nome (Z-A)'),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.priceAsc),
+              child: const Text('Preço (Menor para Maior)'),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.priceDesc),
+              child: const Text('Preço (Maior para Menor)'),
+            ),
+          ],
+        );
+      },
+    );
 
-class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+    if (selectedOption != null) {
+      productViewModel.applySort(selectedOption);
+    }
   }
 
   @override
@@ -47,9 +58,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         title: const Text('Vendas App'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {},
-            tooltip: 'Pesquisar',
+            icon: const Icon(Icons.sort),
+            onPressed: () => _showSortDialog(context, productViewModel),
+            tooltip: 'Ordenar produtos',
           ),
         ],
       ),
@@ -67,7 +78,11 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 itemBuilder: (context, index) {
                   final category = productViewModel.categories[index];
                   final isSelected = productViewModel.currentCategory == category;
-                  return CategoryChip(category: category, isSelected: isSelected, productViewModel: productViewModel);
+                  return CategoryChip(
+                    category: category,
+                    isSelected: isSelected,
+                    productViewModel: productViewModel,
+                  );
                 },
               ),
             ),
@@ -78,8 +93,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
-                        crossAxisSpacing: 8, // <- espaço entre colunas (dá lugar pro botão flutuar)
-                        mainAxisSpacing: 8, // <- espaço entre linhas
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
                         childAspectRatio: 0.78,
                       ),
                       itemCount: productViewModel.products.length,

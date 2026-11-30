@@ -95,44 +95,36 @@ class ProductListPage extends StatelessWidget {
     );
   }
 
-  void _showSortDialog(BuildContext context, ProductViewModel viewModel) {
-    showDialog<void>(
+  Future<void> _showSortDialog(BuildContext context, ProductViewModel viewModel) async {
+    final selectedOption = await showDialog<ProductSortOption>(
       context: context,
       builder: (dialogContext) {
         return SimpleDialog(
           title: const Text('Ordenar por:'),
           children: [
             SimpleDialogOption(
-              onPressed: () {
-                viewModel.sortByName();
-                Navigator.pop(dialogContext);
-              },
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.nameAsc),
               child: const Text('Nome (A-Z)'),
             ),
             SimpleDialogOption(
-              onPressed: () {
-                viewModel.sortByName(ascending: false);
-                Navigator.pop(dialogContext);
-              },
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.nameDesc),
               child: const Text('Nome (Z-A)'),
             ),
             SimpleDialogOption(
-              onPressed: () {
-                viewModel.sortByPrice();
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Preço (menor para maior)'),
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.priceAsc),
+              child: const Text('Preço (Menor para Maior)'),
             ),
             SimpleDialogOption(
-              onPressed: () {
-                viewModel.sortByPrice(ascending: false);
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Preço (maior para menor)'),
+              onPressed: () => Navigator.pop(dialogContext, ProductSortOption.priceDesc),
+              child: const Text('Preço (Maior para Menor)'),
             ),
           ],
         );
       },
     );
+
+    if (selectedOption != null) {
+      viewModel.applySort(selectedOption);
+    }
   }
 }

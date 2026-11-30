@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vendas_app/src/features/order/order_viewmodel.dart';
+import 'package:vendas_app/src/application/helpers/currency_helper.dart';
 import 'package:vendas_app/src/features/cart/widgets/cart_bottom_banner.dart';
+import 'package:vendas_app/src/features/order/order_viewmodel.dart';
 
 class OrderListPage extends StatelessWidget {
   const OrderListPage({super.key});
+
+  String _shortOrderId(String id) => id.length > 8 ? id.substring(0, 8) : id;
 
   @override
   Widget build(BuildContext context) {
@@ -24,12 +27,12 @@ class OrderListPage extends StatelessWidget {
                 return Card(
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: ListTile(
-                    title: Text('Pedido #${order.id.substring(0, 8)}'),
+                    title: Text('Pedido #${_shortOrderId(order.id)}'),
                     subtitle: Text(
                       'Cliente: ${order.client.name}\nData: ${order.date.day}/${order.date.month}/${order.date.year}',
                     ),
                     trailing: Text(
-                      'R\$ ${order.totalAmount.toStringAsFixed(2)}',
+                      CurrencyHelper.format(order.totalAmount),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     onTap: () {

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:vendas_app/src/models/order_model.dart';
 import 'package:vendas_app/src/application/helpers/currency_helper.dart';
+import 'package:vendas_app/src/models/order_model.dart';
 
 class OrderDetailPage extends StatelessWidget {
   const OrderDetailPage({super.key});
 
+  String _shortOrderId(String id) => id.length > 8 ? id.substring(0, 8) : id;
+
   @override
   Widget build(BuildContext context) {
-    // Pegando o pedido passado via argumentos de rota
     final order = ModalRoute.of(context)!.settings.arguments as OrderModel;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Pedido #${order.id.substring(0, 8)}'),
+        title: Text('Pedido #${_shortOrderId(order.id)}'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: Padding(
@@ -53,10 +54,12 @@ class OrderDetailPage extends StatelessWidget {
                           DataCell(Text(item.product.name)),
                           DataCell(Text('${item.quantity}')),
                           DataCell(Text(CurrencyHelper.format(item.product.price))),
-                          DataCell(Text(
-                            CurrencyHelper.format(item.total),
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          )),
+                          DataCell(
+                            Text(
+                              CurrencyHelper.format(item.total),
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
                         ],
                       );
                     }).toList(),
@@ -70,9 +73,11 @@ class OrderDetailPage extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Valor Total Geral:',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  const Expanded(
+                    child: Text(
+                      'Valor Total Geral:',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
                   ),
                   Text(
                     CurrencyHelper.format(order.totalAmount),

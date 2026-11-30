@@ -68,6 +68,18 @@ void main() {
       expect(viewModel.products.last.price, 1000.0); // TV
     });
 
+    test('filterByCategory should preserve active sort option', () async {
+      when(() => mockRepository.getAll()).thenAnswer((_) async => tProductsList);
+      await viewModel.loadProducts();
+
+      viewModel.applySort(ProductSortOption.priceDesc);
+      viewModel.filterByCategory('Frutas');
+
+      expect(viewModel.products.length, 2);
+      expect(viewModel.products.first.name, 'Apple');
+      expect(viewModel.products.last.name, 'Banana');
+    });
+
     test('toggleFavorite should update repository and reload', () async {
       when(() => mockRepository.getAll()).thenAnswer((_) async => tProductsList);
       when(() => mockRepository.update(any())).thenAnswer((_) async {});

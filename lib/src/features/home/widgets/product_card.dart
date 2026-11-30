@@ -17,7 +17,7 @@ class ProductCard extends StatelessWidget {
     required this.cartViewModel,
   });
 
-  final dynamic product;
+  final ProductModel product;
   final ProductViewModel productViewModel;
   final CartViewModel cartViewModel;
 
@@ -26,10 +26,12 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return GestureDetector(
       onTap: () => cartViewModel.addToCart(product),
       child: AspectRatio(
-        aspectRatio: 0.85,
+        aspectRatio: 0.78,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -53,31 +55,7 @@ class ProductCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      product.imageUrl.isNotEmpty
-                          ? Image.network(
-                              product.imageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => const ColoredBox(
-                                color: Color(0xFFEDEDED),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.broken_image,
-                                    size: 40,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : const ColoredBox(
-                              color: Color(0xFFEDEDED),
-                              child: Center(
-                                child: Icon(
-                                  Icons.image,
-                                  size: 40,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ),
+                      _ProductCardImage(imageUrl: product.imageUrl),
                       DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -85,9 +63,9 @@ class ProductCard extends StatelessWidget {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              Colors.black.withValues(alpha: 0.55),
+                              Colors.black.withValues(alpha: 0.7),
                             ],
-                            stops: const [0.55, 1],
+                            stops: const [0.5, 1],
                           ),
                         ),
                       ),
@@ -128,31 +106,54 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Positioned(
+              top: 8,
+              left: 8,
+              child: Tooltip(
+                message: product.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => productViewModel.toggleFavorite(product.id),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Icon(
+                        product.isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: product.isFavorite ? Colors.redAccent : Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
               top: 0,
               right: 0,
-              child: Material(
-                color: Theme.of(context).colorScheme.primary,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(_notchRadius),
-                  topRight: Radius.circular(_notchRadius),
-                ),
-                child: InkWell(
-                  onTap: () => cartViewModel.addToCart(product),
-                  hoverColor: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(blue: 0.7),
-                  borderRadius: BorderRadius.only(
+              child: Tooltip(
+                message: 'Adicionar ao carrinho',
+                child: Material(
+                  color: colorScheme.primary,
+                  borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(_notchRadius),
                     topRight: Radius.circular(_notchRadius),
                   ),
-                  child: SizedBox(
-                    width: _notchRadius * 2,
-                    height: _notchRadius * 2,
-                    child: Center(
-                      child: Icon(
-                        Icons.add,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        size: 18,
+                  child: InkWell(
+                    onTap: () => cartViewModel.addToCart(product),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(_notchRadius),
+                      topRight: Radius.circular(_notchRadius),
+                    ),
+                    child: SizedBox(
+                      width: _notchRadius * 2,
+                      height: _notchRadius * 2,
+                      child: Center(
+                        child: Icon(
+                          Icons.add_shopping_cart,
+                          color: colorScheme.onPrimary,
+                          size: 18,
+                        ),
                       ),
                     ),
                   ),
@@ -162,6 +163,55 @@ class ProductCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ProductCardImage extends StatelessWidget {
+  const _ProductCardImage({required this.imageUrl});
+
+  final String imageUrl;
+
+  Widget _buildFallback(BuildContext context, {required bool isBroken}) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ColoredBox(
+      color: colorScheme.surfaceContainerHighest,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 36),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isBroken ? Icons.broken_image_outlined : Icons.image_not_supported_outlined,
+                size: 40,
+                color: colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Imagem indisponível',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (imageUrl.trim().isEmpty) {
+      return _buildFallback(context, isBroken: false);
+    }
+
+    return Image.network(
+      imageUrl,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => _buildFallback(context, isBroken: true),
     );
   }
 }
@@ -203,8 +253,8 @@ class _NotchedCardClipper extends CustomClipper<Path> {
 Widget previewProductCard() {
   return ProductCard(
     product: ProductModel(
-      name: 'Notebook',
-      price: 2500,
+      name: 'Notebook Pro 15',
+      price: 8500,
       imageUrl: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=600&auto=format&fit=crop',
       category: 'Informática',
     ),

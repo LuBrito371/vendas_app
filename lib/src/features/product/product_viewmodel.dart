@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:vendas_app/src/data/repositories/product/product_repository.dart';
 import 'package:vendas_app/src/models/product_model.dart';
 
+enum ProductSortOption {
+  nameAsc,
+  nameDesc,
+  priceAsc,
+  priceDesc,
+}
+
 class ProductViewModel extends ChangeNotifier {
   final ProductRepository _repository;
 
@@ -10,17 +17,19 @@ class ProductViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   String _currentCategory = 'Todos';
+  ProductSortOption? _currentSort;
 
   ProductViewModel(this._repository);
 
   List<ProductModel> get products => _filteredProducts;
   bool get isLoading => _isLoading;
   String get currentCategory => _currentCategory;
+  ProductSortOption? get currentSort => _currentSort;
 
   List<String> get categories {
     final cats = _allProducts.map((p) => p.category).toSet().toList();
     cats.insert(0, 'Todos');
-    bool hasFavorites = _allProducts.any((p) => p.isFavorite);
+    final hasFavorites = _allProducts.any((p) => p.isFavorite);
     if (hasFavorites) cats.insert(1, 'Favoritos');
     return cats;
   }
@@ -67,18 +76,18 @@ class ProductViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void sortByName({bool ascending = true}) {
-    _filteredProducts.sort((a, b) {
-      return ascending ? a.name.compareTo(b.name) : b.name.compareTo(a.name);
-    });
+  void applySort(ProductSortOption option) {
+    _currentSort = option;
+    _applyCurrentSort();
     notifyListeners();
   }
 
+  void sortByName({bool ascending = true}) {
+    applySort(ascending ? ProductSortOption.nameAsc : ProductSortOption.nameDesc);
+  }
+
   void sortByPrice({bool ascending = true}) {
-    _filteredProducts.sort((a, b) {
-      return ascending ? a.price.compareTo(b.price) : b.price.compareTo(a.price);
-    });
-    notifyListeners();
+    applySort(ascending ? ProductSortOption.priceAsc : ProductSortOption.priceDesc);
   }
 
   void _applyFilters() {
@@ -88,6 +97,26 @@ class ProductViewModel extends ChangeNotifier {
       _filteredProducts = _allProducts.where((p) => p.isFavorite).toList();
     } else {
       _filteredProducts = _allProducts.where((p) => p.category == _currentCategory).toList();
+    }
+    _applyCurrentSort();
+  }
+
+  void _applyCurrentSort() {
+    switch (_currentSort) {
+      case ProductSortOption.nameAsc:
+        _filteredProducts.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+      case ProductSortOption.nameDesc:
+        _filteredProducts.sort(
+          (a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()),
+        );
+      case ProductSortOption.priceAsc:
+        _filteredProducts.sort((a, b) => a.price.compareTo(b.price));
+      case ProductSortOption.priceDesc:
+        _filteredProducts.sort((a, b) => b.price.compareTo(a.price));
+      case null:
+        break;
     }
   }
 }

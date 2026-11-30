@@ -10,52 +10,51 @@ void main() {
   });
 
   group('ProductMemoryLocalDatasource Tests', () {
-    test('Should initialize with five mocked products', () async {
+    test('Should initialize with seven demo products including broken image URL', () async {
       final products = await datasource.getAll();
-      expect(products.length, 5);
-      expect(products.first.name, 'Notebook');
+      expect(products.length, 7);
+      expect(products.first.name, 'Notebook Pro 15');
+      expect(products.any((p) => p.imageUrl.contains('url-invalida-para-demo')), true);
     });
 
     test('Should watchAll stream and emit updates when products are added', () async {
       final stream = datasource.watchAll();
       final emits = <List<ProductModel>>[];
-      
+
       final sub = stream.listen(emits.add);
-      
-      // Wait for the microtask to run and add the initial list
+
       await Future.delayed(Duration.zero);
       expect(emits.length, 1);
-      expect(emits[0].length, 5);
-      
+      expect(emits[0].length, 7);
+
       final newProduct = ProductModel(name: 'New Product', price: 15.0, imageUrl: '');
       await datasource.add(newProduct);
-      
-      // Wait for the stream controller to process the event
+
       await Future.delayed(Duration.zero);
-      
+
       expect(emits.length, 2);
-      expect(emits[1].length, 6);
+      expect(emits[1].length, 8);
       expect(emits[1].last.name, 'New Product');
-      
+
       await sub.cancel();
     });
 
     test('Should add a new product', () async {
       final newProduct = ProductModel(name: 'Teste', price: 10.0, imageUrl: '');
       await datasource.add(newProduct);
-      
+
       final products = await datasource.getAll();
-      expect(products.length, 6);
+      expect(products.length, 8);
       expect(products.last.id, newProduct.id);
     });
 
     test('Should update an existing product', () async {
       final products = await datasource.getAll();
       final productToUpdate = products.first;
-      
+
       final updatedProduct = productToUpdate.copyWith(name: 'Updated');
       await datasource.update(updatedProduct);
-      
+
       final currentProducts = await datasource.getAll();
       expect(currentProducts.first.name, 'Updated');
     });
@@ -63,11 +62,11 @@ void main() {
     test('Should delete a product by id', () async {
       final products = await datasource.getAll();
       final productToDelete = products.first;
-      
+
       await datasource.delete(productToDelete.id);
-      
+
       final currentProducts = await datasource.getAll();
-      expect(currentProducts.length, 4);
+      expect(currentProducts.length, 6);
       expect(currentProducts.where((p) => p.id == productToDelete.id).isEmpty, true);
     });
   });

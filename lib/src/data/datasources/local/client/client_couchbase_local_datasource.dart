@@ -16,6 +16,7 @@ class ClientCouchbaseLocalDatasource implements ClientLocalDatasource {
 
   @override
   Future<List<ClientModel>> getAll() async {
+    await _collection;
     final query = await _couchbaseService.database.createQuery('SELECT * FROM clients');
     final resultSet = await query.execute();
     final results = await resultSet.allResults();
